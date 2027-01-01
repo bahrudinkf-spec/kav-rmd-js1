@@ -1,0 +1,6 @@
+{
+  "name": "Kavling-RMD — Sistem Cicilan & Kwitansi Yayasan Raudhotul Jannatul Makwa",
+  "description": "Aplikasi pengelolaan cicilan kavling, pembuatan kwitansi otomatis, cetak PDF, laporan keuangan bulanan, dan pengiriman nota WhatsApp untuk Yayasan Raudhotul Jannatul Makwa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

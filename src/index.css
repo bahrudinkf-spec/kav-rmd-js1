@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    color: #141416;
+    background-color: #ffffff;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Global reduced-motion respect for CSS transitions/animations */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Soft scrollbars matching warm stone UI */
+.ledger-scroll::-webkit-scrollbar {
+  height: 7px;
+  width: 7px;
+}
+
+.ledger-scroll::-webkit-scrollbar-track {
+  background: #f5efea;
+  border-radius: 999px;
+}
+
+.ledger-scroll::-webkit-scrollbar-thumb {
+  background: #d8cfc7;
+  border-radius: 999px;
+}
+
+.ledger-scroll::-webkit-scrollbar-thumb:hover {
+  background: #bdb2a8;
+}
+
+/* Official Kwitansi Print Styles (Landscape A5/A4 Fit) */
+@media print {
+  @page {
+    size: A5 landscape;
+    margin: 8mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-receipt {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

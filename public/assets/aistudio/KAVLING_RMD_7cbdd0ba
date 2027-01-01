@@ -1,0 +1,23 @@
+,,,,,,,,,,,,
+,,,,YAYASAN RAUDHOTUL JANNATUL MAKWA,,,,,,PANEL INPUT & KONTROL KWITANSI,,
+,,,,Masjid Baitul Ghofur Al Mughni,,,,,,Pilih Nama Pemilik di L4 (otomatis deteksi kavling & cicilan ke-). Sel kuning dapat diedit manual.,,
+,,,,"Jl. Mawar 2 RT 005 RW 13 Bintaro, Pesanggrahan — Jakarta Selatan",,,,,,Pilih Nama Pemilik,ABI ARIO H - BJY,Dropdown daftar pemilik kavling aktif
+,,,,,,,,,,No. Kavling (Otomatis),KAVLING NO. 6,Terdeteksi otomatis dari nama pemilik
+,NO. YRJM/KAV/13/XII/2026,,,,,KWITANSI,,,,Setoran DP Awal (Otomatis),Rp 10.000.000,Setoran pertama dihitung sebagai DP
+,,,,,,,,,,Tanggal Kwitansi (Dinamis),17/12/2026,Otomatis tanggal hari ini (=TODAY())
+,Telah terima dari,,:,ABI ARIO H - BJY,,,,,,Cicilan Tercatat Setelah DP,12 kali,Jumlah cicilan tercatat (setelah DP)
+,,,,,,,,,,Mode Nomor Cicilan,Cicilan Baru (+1),Pilih +1 untuk setoran baru atau terakhir
+,Uang sejumlah,,:,# Satu Juta Rupiah #,,,,,,Override Cicilan Ke- (Opsional),,Kosongkan agar otomatis; isi angka jika manual
+,,,,,,,,,,Cicilan Ke- (Aktif di Kwitansi),13,Otomatis masuk ke No. Kwitansi & Uraian
+,Untuk Pembayaran,,:,"Angsuran Ke-13 - Pembelian Tanah Kavling ukuran ±60m2 di Jalan katapang 001, Putat Nutug, Ciseeng, Jawa Barat. (No Kavling - 06)",,,,,,Total Dibayar & Sisa Kewajiban,Rp 22.000.000,Sisa kewajiban: Rp 38.000.000
+,,,,,,,,,,Nominal Pembayaran Rp (Manual),Rp 1.000.000,Isi nominal setoran kwitansi ini
+,,,,,,,,,,Keterangan Objek Kavling,"Pembelian Tanah Kavling ukuran ±60m2 di Jalan katapang 001, Putat Nutug, Ciseeng, Jawa Barat.",Deskripsi tanah kavling
+,,,,,,,,,,Nama Penerima,Prio Budi Utomo,Nama penandatangan kwitansi
+,,,,,"Jakarta Selatan, 17 Desember 2026",,,,,Tempat Terbit,Jakarta Selatan,Kota penerbitan di atas TTD
+,Rp,1.000.000,,,Penerima,,,,,Jabatan Penerima,Bendahara,Jabatan resmi penerima
+,,,,,,,,,,,,
+,,,,,,,,,,"Panduan Cetak PDF: Blok area B2:H23 -> File -> Print -> pilih ""Selected cells (B2:H23)"" -> Landscape -> Fit to page.",,
+,,,,,( Prio Budi Utomo ),,,,,,,
+,,,,,Bendahara,,,,,,,
+,,,,,,,,,,,,
+,Sistem Pembayaran Kavling-RMD-JS1,,,,,Periode: Des/2026,,,,,,

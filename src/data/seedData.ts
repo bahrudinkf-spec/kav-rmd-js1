@@ -1,0 +1,435 @@
+import type { KavlingOwner, OrgSettings, PaymentReceipt } from '../types/kavling';
+import {
+  formatKavlingNoLabel,
+  generatePaymentDescription,
+  generateReceiptNumber,
+  getMonthKeyFromDate,
+  toTerbilangRupiah,
+} from '../utils/kavlingMath';
+
+export const ORG_LOGO_URL = '/assets/aistudio/LOGO-_RMD_cap_copy_cap_copy_0cb70fe7.png';
+export const ORG_LOGO_COMPACT_URL = '/assets/aistudio/LOGO-_RJM_cap_80e02d50.png';
+export const TREASURER_SIGNATURE_URL = '/assets/aistudio/PRI_5fdfd27d.jpeg';
+
+export const DEFAULT_OBJECT_DESCRIPTION =
+  'Pembelian Tanah Kavling ukuran ±60m2 di Jalan katapang 001, Putat Nutug, Ciseeng, Jawa Barat.';
+
+export const DEFAULT_ORG_SETTINGS: OrgSettings = {
+  organizationName: 'YAYASAN RAUDHOTUL JANNATUL MAKWA',
+  subOrganizationName: 'Masjid Baitul Ghofur Al Mughni',
+  organizationAddress: 'Jl. Mawar 2 RT 005 RW 13 Bintaro, Pesanggrahan — Jakarta Selatan',
+  defaultObjectDescription: DEFAULT_OBJECT_DESCRIPTION,
+  defaultReceiverName: 'Prio Budi Utomo',
+  defaultReceiverTitle: 'Bendahara',
+  defaultIssuePlace: 'Jakarta Selatan',
+  systemCode: 'Sistem Pembayaran Kavling-RMD-JS1',
+  whatsappTemplate: [
+    '*KWITANSI PEMBAYARAN KAVLING*',
+    '{yayasan}',
+    '{sub_yayasan}',
+    '',
+    "Assalamu'alaikum Wr. Wb. Bapak/Ibu *{nama}*,",
+    'Pembayaran kavling Anda telah kami terima dengan rincian:',
+    '',
+    'No. Kwitansi   : {no_kwitansi}',
+    'Tanggal        : {tanggal}',
+    'No. Kavling    : {no_kavling}',
+    'Uraian         : {jenis_bayar}',
+    'Nominal        : *{nominal}*',
+    'Terbilang      : {terbilang}',
+    '',
+    'Total Terbayar : {total_dibayar}',
+    'Sisa Kewajiban : {sisa_kewajiban}',
+    '',
+    'Penerima: {penerima} ({jabatan})',
+    'Jazakumullahu Khairan Katsiran.',
+  ].join('\n'),
+};
+
+interface RawKavlingSource {
+  kavlingNumber: number;
+  ownerName: string;
+  defaultInstallment: number;
+  totalPrice: number;
+  status: 'aktif' | 'lunas' | 'nonaktif';
+  notes?: string;
+  entries: [string, number][]; // [YYYY-MM, amount], first entry = DP Awal
+}
+
+const RAW_KAVLING_SOURCES: RawKavlingSource[] = [
+  {
+    kavlingNumber: 1,
+    ownerName: 'BANGUN ARDIANTO - GND',
+    defaultInstallment: 1_000_000,
+    totalPrice: 60_000_000,
+    status: 'aktif',
+    entries: [
+      ['2025-04', 5_000_000],
+      ['2025-06', 1_500_000],
+      ['2025-07', 1_000_000],
+      ['2025-07', 500_000],
+      ['2025-08', 1_000_000],
+      ['2025-08', 500_000],
+      ['2025-09', 1_000_000],
+      ['2025-10', 2_000_000],
+      ['2025-11', 1_000_000],
+      ['2025-11', 500_000],
+      ['2025-12', 1_000_000],
+      ['2026-01', 1_000_000],
+      ['2026-02', 1_000_000],
+      ['2026-03', 1_000_000],
+      ['2026-04', 1_500_000],
+      ['2026-05', 1_500_000],
+      ['2026-06', 1_000_000],
+      ['2026-07', 2_000_000],
+      ['2026-07', 1_000_000],
+      ['2026-08', 500_000],
+      ['2026-08', 1_000_000],
+      ['2026-09', 1_500_000],
+      ['2026-10', 500_000],
+      ['2026-11', 500_000],
+      ['2026-11', 1_000_000],
+    ],
+  },
+  {
+    kavlingNumber: 2,
+    ownerName: 'H. SHOLEHUDIN - CNR',
+    defaultInstallment: 1_000_000,
+    totalPrice: 60_000_000,
+    status: 'aktif',
+    entries: [
+      ['2025-04', 15_000_000],
+      ['2025-04', 25_000_000],
+      ['2025-07', 6_000_000],
+      ['2025-11', 2_000_000],
+      ['2026-01', 1_000_000],
+      ['2026-03', 1_000_000],
+      ['2026-04', 1_000_000],
+      ['2026-05', 1_000_000],
+      ['2026-07', 1_000_000],
+    ],
+  },
+  {
+    kavlingNumber: 3,
+    ownerName: 'ARI WIBOWO - BIG',
+    defaultInstallment: 2_000_000,
+    totalPrice: 60_000_000,
+    status: 'aktif',
+    entries: [
+      ['2025-04', 20_000_000],
+      ['2025-05', 2_000_000],
+      ['2025-06', 2_000_000],
+      ['2025-07', 2_000_000],
+      ['2025-08', 2_000_000],
+      ['2025-09', 2_000_000],
+      ['2025-10', 2_000_000],
+      ['2025-11', 2_000_000],
+      ['2025-12', 2_000_000],
+      ['2026-01', 2_000_000],
+      ['2026-02', 2_000_000],
+      ['2026-03', 2_000_000],
+      ['2026-04', 2_000_000],
+      ['2026-05', 2_000_000],
+      ['2026-06', 2_000_000],
+      ['2026-07', 2_000_000],
+      ['2026-08', 2_000_000],
+      ['2026-09', 2_000_000],
+      ['2026-10', 2_000_000],
+      ['2026-11', 2_000_000],
+    ],
+  },
+  {
+    kavlingNumber: 4,
+    ownerName: 'ISLAHUDIN - PSG',
+    defaultInstallment: 1_000_000,
+    totalPrice: 60_000_000,
+    status: 'aktif',
+    entries: [
+      ['2025-05', 15_000_000],
+      ['2025-06', 1_000_000],
+      ['2025-07', 1_000_000],
+      ['2025-08', 1_000_000],
+      ['2025-09', 1_000_000],
+      ['2025-10', 1_000_000],
+      ['2025-11', 1_000_000],
+      ['2025-12', 1_000_000],
+      ['2026-01', 1_000_000],
+      ['2026-02', 500_000],
+      ['2026-03', 1_000_000],
+      ['2026-04', 1_000_000],
+      ['2026-06', 2_000_000],
+      ['2026-07', 1_000_000],
+      ['2026-09', 1_000_000],
+      ['2026-10', 1_000_000],
+      ['2026-11', 1_000_000],
+    ],
+  },
+  {
+    kavlingNumber: 5,
+    ownerName: 'DAWUD S - GND',
+    defaultInstallment: 1_000_000,
+    totalPrice: 60_000_000,
+    status: 'aktif',
+    entries: [
+      ['2025-07', 10_000_000],
+      ['2025-08', 1_000_000],
+      ['2025-09', 1_000_000],
+      ['2025-10', 1_000_000],
+      ['2025-11', 1_000_000],
+      ['2025-12', 1_000_000],
+      ['2026-01', 1_000_000],
+      ['2026-02', 1_000_000],
+      ['2026-03', 1_000_000],
+      ['2026-04', 1_000_000],
+      ['2026-05', 1_000_000],
+      ['2026-06', 1_000_000],
+      ['2026-07', 1_000_000],
+      ['2026-08', 1_000_000],
+      ['2026-09', 1_000_000],
+      ['2026-10', 1_000_000],
+      ['2026-11', 1_000_000],
+    ],
+  },
+  {
+    kavlingNumber: 6,
+    ownerName: 'ABI ARIO H - BJY',
+    defaultInstallment: 1_000_000,
+    totalPrice: 60_000_000,
+    status: 'aktif',
+    entries: [
+      ['2025-12', 10_000_000],
+      ['2026-01', 1_000_000],
+      ['2026-02', 1_000_000],
+      ['2026-03', 1_000_000],
+      ['2026-04', 1_000_000],
+      ['2026-05', 1_000_000],
+      ['2026-06', 1_000_000],
+      ['2026-07', 1_000_000],
+      ['2026-08', 1_000_000],
+      ['2026-09', 1_000_000],
+      ['2026-10', 1_000_000],
+      ['2026-11', 1_000_000],
+      ['2026-12', 1_000_000],
+    ],
+  },
+  {
+    kavlingNumber: 7,
+    ownerName: 'BELUM TERISI (TERSEDIA)',
+    defaultInstallment: 1_000_000,
+    totalPrice: 0,
+    status: 'nonaktif',
+    notes: 'Unit kavling kosong — edit manual untuk menambahkan pemilik baru',
+    entries: [],
+  },
+  {
+    kavlingNumber: 8,
+    ownerName: 'YONI WIJAYA - BIG',
+    defaultInstallment: 1_500_000,
+    totalPrice: 60_000_000,
+    status: 'aktif',
+    entries: [
+      ['2025-04', 10_000_000],
+      ['2025-04', 5_000_000],
+      ['2025-05', 1_000_000],
+      ['2025-07', 1_000_000],
+      ['2025-08', 1_000_000],
+      ['2025-08', 1_000_000],
+      ['2025-09', 1_500_000],
+      ['2025-10', 1_500_000],
+      ['2025-11', 1_500_000],
+      ['2025-12', 1_000_000],
+      ['2026-01', 1_000_000],
+      ['2026-02', 1_500_000],
+      ['2026-03', 2_000_000],
+      ['2026-04', 1_500_000],
+      ['2026-05', 1_000_000],
+      ['2026-06', 1_500_000],
+      ['2026-07', 1_500_000],
+      ['2026-08', 1_500_000],
+      ['2026-09', 1_500_000],
+      ['2026-10', 1_500_000],
+      ['2026-11', 1_500_000],
+    ],
+  },
+  {
+    kavlingNumber: 9,
+    ownerName: 'HAFIDH - PSG',
+    defaultInstallment: 1_000_000,
+    totalPrice: 60_000_000,
+    status: 'aktif',
+    entries: [
+      ['2025-04', 5_000_000],
+      ['2025-06', 1_000_000],
+      ['2025-07', 1_000_000],
+      ['2025-08', 1_000_000],
+      ['2025-09', 500_000],
+      ['2025-10', 1_000_000],
+      ['2025-12', 1_000_000],
+      ['2026-01', 1_000_000],
+      ['2026-02', 1_000_000],
+      ['2026-03', 1_000_000],
+      ['2026-06', 1_000_000],
+      ['2026-07', 1_000_000],
+      ['2026-11', 500_000],
+    ],
+  },
+  {
+    kavlingNumber: 10,
+    ownerName: 'ASROFUL ANAM - BIG',
+    defaultInstallment: 1_000_000,
+    totalPrice: 60_000_000,
+    status: 'aktif',
+    entries: [
+      ['2025-04', 10_000_000],
+      ['2025-08', 1_000_000],
+      ['2026-01', 1_000_000],
+      ['2026-10', 250_000],
+    ],
+  },
+  {
+    kavlingNumber: 11,
+    ownerName: 'SARIMAN - BIG',
+    defaultInstallment: 1_000_000,
+    totalPrice: 60_000_000,
+    status: 'aktif',
+    entries: [
+      ['2025-05', 12_000_000],
+      ['2025-05', 1_000_000],
+      ['2025-05', 8_000_000],
+      ['2025-07', 1_000_000],
+      ['2025-08', 1_000_000],
+      ['2025-10', 1_000_000],
+      ['2025-11', 1_000_000],
+      ['2026-01', 1_000_000],
+      ['2026-02', 1_000_000],
+      ['2026-04', 1_000_000],
+      ['2026-05', 1_000_000],
+      ['2026-07', 1_000_000],
+    ],
+  },
+  {
+    kavlingNumber: 12,
+    ownerName: 'GIATNO-BIG',
+    defaultInstallment: 500_000,
+    totalPrice: 60_000_000,
+    status: 'aktif',
+    entries: [
+      ['2025-06', 10_000_000],
+      ['2025-07', 1_000_000],
+      ['2025-09', 1_000_000],
+      ['2026-02', 500_000],
+      ['2026-03', 500_000],
+      ['2026-04', 500_000],
+      ['2026-06', 500_000],
+      ['2026-08', 500_000],
+      ['2026-10', 250_000],
+    ],
+  },
+  {
+    kavlingNumber: 13,
+    ownerName: 'AFRIZAL K - BJY',
+    defaultInstallment: 1_000_000,
+    totalPrice: 60_000_000,
+    status: 'aktif',
+    entries: [
+      ['2025-07', 10_000_000],
+      ['2025-08', 1_000_000],
+      ['2025-08', 1_000_000],
+      ['2025-09', 1_000_000],
+      ['2025-10', 1_000_000],
+      ['2025-11', 1_000_000],
+      ['2025-12', 1_000_000],
+      ['2026-01', 1_000_000],
+      ['2026-02', 1_000_000],
+      ['2026-03', 1_000_000],
+      ['2026-04', 1_000_000],
+      ['2026-05', 1_000_000],
+      ['2026-07', 1_500_000],
+      ['2026-08', 1_000_000],
+      ['2026-10', 1_000_000],
+      ['2026-11', 1_000_000],
+    ],
+  },
+  {
+    kavlingNumber: 14,
+    ownerName: 'INDAH T - BIG',
+    defaultInstallment: 1_000_000,
+    totalPrice: 60_000_000,
+    status: 'aktif',
+    entries: [
+      ['2026-04', 10_000_000],
+      ['2026-05', 1_000_000],
+      ['2026-06', 1_000_000],
+      ['2026-07', 1_000_000],
+      ['2026-08', 1_000_000],
+      ['2026-09', 1_000_000],
+      ['2026-10', 1_000_000],
+      ['2026-11', 1_000_000],
+    ],
+  },
+];
+
+function buildKavlingId(kavlingNumber: number): string {
+  return `kav_${String(kavlingNumber).padStart(2, '0')}`;
+}
+
+export const INITIAL_KAVLINGS: KavlingOwner[] = RAW_KAVLING_SOURCES.map((src) => {
+  const firstEntry = src.entries[0];
+  return {
+    id: buildKavlingId(src.kavlingNumber),
+    kavlingNumber: src.kavlingNumber,
+    kavlingNo: formatKavlingNoLabel(src.kavlingNumber),
+    ownerName: src.ownerName,
+    phone: '',
+    totalPrice: src.totalPrice,
+    dpAmount: firstEntry ? firstEntry[1] : 0,
+    dpDate: firstEntry ? `${firstEntry[0]}-10` : '',
+    defaultInstallment: src.defaultInstallment,
+    objectDescription: DEFAULT_OBJECT_DESCRIPTION,
+    status: src.status,
+    notes: src.notes || '',
+  };
+});
+
+export const INITIAL_PAYMENTS: PaymentReceipt[] = RAW_KAVLING_SOURCES.flatMap((src) => {
+  const kavlingId = buildKavlingId(src.kavlingNumber);
+  const kavlingNo = formatKavlingNoLabel(src.kavlingNumber);
+  const monthCounter = new Map<string, number>();
+
+  return src.entries.map(([monthKey, amount], idx) => {
+    const isDp = idx === 0;
+    const installmentNumber = isDp ? 0 : idx;
+    const paymentType = isDp ? 'DP' : 'ANGSURAN';
+
+    // If multiple payments occur in the same month, increment day (10, 20, 25) cleanly
+    const seen = (monthCounter.get(monthKey) || 0) + 1;
+    monthCounter.set(monthKey, seen);
+    const day = seen === 1 ? 10 : seen === 2 ? 20 : 25;
+    const date = `${monthKey}-${String(day).padStart(2, '0')}`;
+
+    return {
+      id: `pay_${kavlingId}_${isDp ? 'dp' : String(installmentNumber).padStart(2, '0')}`,
+      kavlingId,
+      kavlingNumber: src.kavlingNumber,
+      kavlingNo,
+      ownerName: src.ownerName,
+      paymentType,
+      installmentNumber,
+      amount,
+      date,
+      monthKey: getMonthKeyFromDate(date),
+      receiptNumber: generateReceiptNumber(installmentNumber, date, paymentType),
+      terbilang: toTerbilangRupiah(amount),
+      description: generatePaymentDescription(
+        installmentNumber,
+        paymentType,
+        DEFAULT_OBJECT_DESCRIPTION,
+        src.kavlingNumber,
+      ),
+      receiverName: DEFAULT_ORG_SETTINGS.defaultReceiverName,
+      receiverTitle: DEFAULT_ORG_SETTINGS.defaultReceiverTitle,
+      issuePlace: DEFAULT_ORG_SETTINGS.defaultIssuePlace,
+      notes: '',
+    };
+  });
+});

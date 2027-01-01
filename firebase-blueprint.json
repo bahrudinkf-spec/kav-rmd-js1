@@ -1,0 +1,289 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Root workspace profile and organization receipt settings owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "organizationName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "subOrganizationName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "organizationAddress": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "defaultObjectDescription": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "defaultReceiverName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "defaultReceiverTitle": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "defaultIssuePlace": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "systemCode": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "whatsappTemplate": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "seeded": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "organizationName",
+        "defaultReceiverName",
+        "defaultReceiverTitle",
+        "defaultIssuePlace",
+        "seeded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "KavlingOwner": {
+      "title": "KavlingOwner",
+      "description": "A kavling plot and its owner's installment agreement metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kavlingNumber": {
+          "type": "number"
+        },
+        "kavlingNo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "totalPrice": {
+          "type": "number"
+        },
+        "dpAmount": {
+          "type": "number"
+        },
+        "dpDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "defaultInstallment": {
+          "type": "number"
+        },
+        "objectDescription": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "status": {
+          "type": "string",
+          "enum": ["aktif", "lunas", "nonaktif"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "kavlingNumber",
+        "kavlingNo",
+        "ownerName",
+        "totalPrice",
+        "dpAmount",
+        "defaultInstallment",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentReceipt": {
+      "title": "PaymentReceipt",
+      "description": "A recorded installment payment and its generated official receipt.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kavlingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kavlingNumber": {
+          "type": "number"
+        },
+        "kavlingNo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "paymentType": {
+          "type": "string",
+          "enum": ["DP", "ANGSURAN"]
+        },
+        "installmentNumber": {
+          "type": "number"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "monthKey": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "receiptNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "terbilang": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "receiverName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "receiverTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "issuePlace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "kavlingId",
+        "kavlingNumber",
+        "kavlingNo",
+        "ownerName",
+        "paymentType",
+        "installmentNumber",
+        "amount",
+        "date",
+        "monthKey",
+        "receiptNumber",
+        "terbilang",
+        "description",
+        "receiverName",
+        "receiverTitle",
+        "issuePlace",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "User workspace profile and organization receipt settings."
+    },
+    "/users/{userId}/kavlings/{kavlingId}": {
+      "schema": { "$ref": "#/entities/KavlingOwner" },
+      "description": "Kavling plots and owner payment schedules belonging to the user workspace."
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentReceipt" },
+      "description": "Individual installment payments and generated receipt records belonging to the user workspace."
+    }
+  }
+}
